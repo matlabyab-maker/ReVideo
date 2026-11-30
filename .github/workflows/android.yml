@@ -26,12 +26,13 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      # ساخت نسخه Debug برای تست سریع
+      # اضافه کردن working-directory برای ورود به پوشه اصلی پروژه
       - name: Build Debug APK
+        working-directory: ./ReVideo
         run: ./gradlew assembleDebug
 
-      # ساخت نسخه Release برای نصب نهایی
       - name: Build Release APK
+        working-directory: ./ReVideo
         run: ./gradlew assembleRelease
 
       # آپلود نسخه Debug
@@ -39,7 +40,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ReVideo-Debug
-          path: app/build/outputs/apk/debug/*.apk
+          path: ReVideo/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
       # آپلود نسخه Release
@@ -47,6 +48,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ReVideo-Release
-          path: app/build/outputs/apk/release/*.apk
+          path: ReVideo/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
-          
