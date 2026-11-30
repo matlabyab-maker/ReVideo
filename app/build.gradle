@@ -1,0 +1,15 @@
+plugins { id "com.android.application" }
+
+android {
+    namespace "com.example.revideo"
+    compileSdk 35
+    defaultConfig {
+        applicationId "com.example.revideo"
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName "1.0"
+    }
+}
+
+android.sourceSets.main.java.srcDirs = ["src/main"]
