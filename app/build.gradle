@@ -10,6 +10,16 @@ android {
         versionCode 1
         versionName "1.0"
     }
+    buildTypes {
+        debug {
+            // Debug APK is signed automatically with the Android debug key.
+        }
+        release {
+            // CI release APK is signed with the debug key so it can be installed
+            // for testing. Replace this with a private release key before Play Store use.
+            signingConfig signingConfigs.debug
+        }
+    }
 }
 
 android.sourceSets.main.java.srcDirs = ["src/main"]
