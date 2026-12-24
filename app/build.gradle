@@ -1,7 +1,7 @@
 plugins { id "com.android.application" }
 
 android {
-    namespace "com.example.revideo"
+    namespace "com.vtwfast.editor"
     compileSdk 35
     defaultConfig {
         applicationId "com.example.revideo"
