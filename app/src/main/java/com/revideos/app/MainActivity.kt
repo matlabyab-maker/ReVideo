@@ -1079,42 +1079,22 @@ private class StoryboardAdapter(
                 contentDescription = segment.videoName
             }
             holder.frame.addView(image, FrameLayout.LayoutParams(-1, -1))
-            if (segment.thumbnail == null) {
-                val loading = TextView(ctx).apply { text = "…"; textSize = 22f; gravity = Gravity.CENTER; setTextColor(0xFFB9C9E0.toInt()) }
-                holder.frame.addView(loading, FrameLayout.LayoutParams(-1, -1))
-            }
         }
         val firstForVideo = segment.videoIndex >= 0 && items.firstOrNull { it.videoIndex == segment.videoIndex }?.id == segment.id
+        // Keep the pink marker on the first slide of each source video,
+        // but intentionally render it without any text.
         if (firstForVideo) {
-            val badge = TextView(ctx).apply {
-                text = "FIRST"
-                textSize = 7f
-                setTextColor(0xFF5B1236.toInt())
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
-                setPadding(4, 1, 4, 1)
+            val pinkBar = View(ctx).apply {
                 background = android.graphics.drawable.GradientDrawable().apply {
                     setColor(0xFFFFA6D0.toInt())
                     cornerRadius = 4f * density
                 }
             }
-            holder.frame.addView(badge, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START))
+            holder.frame.addView(
+                pinkBar,
+                FrameLayout.LayoutParams((22f * density).toInt(), (5f * density).toInt(), Gravity.TOP or Gravity.START)
+            )
         }
-        val number = TextView(ctx).apply {
-            text = "${position + 1}"
-            textSize = 10f
-            setTextColor(-1)
-            setPadding(3, 0, 3, 1)
-            setBackgroundColor(0x99000000.toInt())
-        }
-        holder.frame.addView(number, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.START))
-        val time = TextView(ctx).apply {
-            text = if (segment.videoIndex >= 0) "${format(segment.startMs)}–${format(segment.endMs)}" else ""
-            textSize = 8f
-            setTextColor(-1)
-            setPadding(3, 1, 3, 1)
-            setBackgroundColor(0x99000000.toInt())
-        }
-        holder.frame.addView(time, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END))
         holder.frame.setOnClickListener { handleTap(segment, position, visible) }
     }
 

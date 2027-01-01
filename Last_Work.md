@@ -126,3 +126,12 @@ Build status: source update only; Android Gradle build and device verification h
 - لمس هر اسلاید واقعی اکنون مستقیماً ویدیوی منبع همان اسلاید را از زمان شروع آن پخش می‌کند؛ منطق انتخاب/لغو انتخاب اسلاید در Adapter حفظ شده است.
 - نسخه برنامه به 1.16 و versionCode به 16 ارتقا یافت.
 - سورس اصلاح شد؛ بیلد Gradle و آزمایش روی دستگاه در این محیط انجام نشده است.
+
+
+## 2027-01-01 — ReVideos 1.18
+
+- Removed all visible text overlays from storyboard slides: slide number, time range, FIRST text, and the thumbnail-loading ellipsis.
+- Preserved the pink marker at the upper-left of the first remaining slide for each source video; it is now a small blank pink bar.
+- Updated version to 1.18 / versionCode 18.
+- GitHub Actions issue remains under investigation: the supplied 1.17 archive contains a workflow configured for pushes to all branches (`**`) and manual dispatch. The archive does not contain GitHub Actions run logs or the missing 1.18 run, so the exact cause cannot be established from this source alone.
+- Build and device verification are pending.

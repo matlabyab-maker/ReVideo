@@ -1,0 +1,8 @@
+ReVideos 1.18 changes
+
+1. Removed visible text from storyboard slide images: slide numbers, timestamps, FIRST label text, and loading ellipsis.
+2. Kept the pink marker on the first remaining slide of each source video as a blank pink bar.
+3. Version: 1.18 (versionCode 18).
+
+GitHub Actions follow-up:
+The 1.17 workflow already has push branches ["**"] and workflow_dispatch. The exact reason the later version did not appear/run cannot be diagnosed without the GitHub Actions run URL or failure log. Build and device verification are pending.
