@@ -1061,8 +1061,7 @@ private class StoryboardAdapter(
         val ctx = holder.frame.context
         holder.frame.removeAllViews()
         holder.frame.setBackgroundColor(if (segment.id in selected) 0xFF526C8D.toInt() else 0xFF1A2D4B.toInt())
-        // The tile view measures itself from its real allocated width.
-        // Avoid stale RecyclerView/screen-width calculations after span changes.
+
         val density = ctx.resources.displayMetrics.density
         val recycler = holder.frame.parent as? RecyclerView
         val columns = (recycler?.layoutManager as? GridLayoutManager)?.spanCount ?: 5
@@ -1071,57 +1070,56 @@ private class StoryboardAdapter(
         val cellWidth = measuredWidth
         val cellHeight = (cellWidth * StoryboardTileView.HEIGHT_RATIO).toInt()
             .coerceAtLeast((42f * density).toInt())
+
         if (segment.videoIndex >= 0) {
             val image = ImageView(ctx).apply {
                 scaleType = ImageView.ScaleType.CENTER_CROP
                 setBackgroundColor(0xFF20395F.toInt())
                 setImageBitmap(segment.thumbnail)
-                contentDescription = segment.videoName
+                contentDescription = null
+                isClickable = false
+                isFocusable = false
             }
             holder.frame.addView(image, FrameLayout.LayoutParams(-1, -1))
-            if (segment.thumbnail == null) {
-                val loading = TextView(ctx).apply { text = "…"; textSize = 22f; gravity = Gravity.CENTER; setTextColor(0xFFB9C9E0.toInt()) }
-                holder.frame.addView(loading, FrameLayout.LayoutParams(-1, -1))
-            }
-        }
-        val firstForVideo = segment.videoIndex >= 0 && items.firstOrNull { it.videoIndex == segment.videoIndex }?.id == segment.id
-        if (firstForVideo) {
-            val badge = TextView(ctx).apply {
-                text = "FIRST"
-                textSize = 7f
-                setTextColor(0xFF5B1236.toInt())
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
-                setPadding(4, 1, 4, 1)
-                background = android.graphics.drawable.GradientDrawable().apply {
-                    setColor(0xFFFFA6D0.toInt())
-                    cornerRadius = 4f * density
+
+            // Keep the existing pink marker bar, but remove its label completely.
+            val firstForVideo = items.firstOrNull { it.videoIndex == segment.videoIndex }?.id == segment.id
+            if (firstForVideo) {
+                val blankPinkBar = View(ctx).apply {
+                    setBackground(
+                        android.graphics.drawable.GradientDrawable().apply {
+                            setColor(0xFFFFA6D0.toInt())
+                            cornerRadius = 4f * density
+                        }
+                    )
+                    isClickable = false
+                    isFocusable = false
                 }
+                holder.frame.addView(
+                    blankPinkBar,
+                    FrameLayout.LayoutParams(dpStatic(ctx, 22), dpStatic(ctx, 5), Gravity.TOP or Gravity.START)
+                )
             }
-            holder.frame.addView(badge, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START))
         }
-        val number = TextView(ctx).apply {
-            text = "${position + 1}"
-            textSize = 10f
-            setTextColor(-1)
-            setPadding(3, 0, 3, 1)
-            setBackgroundColor(0x99000000.toInt())
+
+        val clickAction = View.OnClickListener { handleTap(segment, position, visible) }
+        holder.frame.isClickable = true
+        holder.frame.isFocusable = true
+        holder.frame.setOnClickListener(clickAction)
+        // Explicitly route image taps to the tile so selection works consistently.
+        for (i in 0 until holder.frame.childCount) {
+            holder.frame.getChildAt(i).setOnClickListener(clickAction)
         }
-        holder.frame.addView(number, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.START))
-        val time = TextView(ctx).apply {
-            text = if (segment.videoIndex >= 0) "${format(segment.startMs)}–${format(segment.endMs)}" else ""
-            textSize = 8f
-            setTextColor(-1)
-            setPadding(3, 1, 3, 1)
-            setBackgroundColor(0x99000000.toInt())
-        }
-        holder.frame.addView(time, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END))
-        holder.frame.setOnClickListener { handleTap(segment, position, visible) }
     }
+
+    private fun dpStatic(context: android.content.Context, value: Int): Int =
+        (value * context.resources.displayMetrics.density).toInt()
 
     private fun handleTap(segment: StorySegment, position: Int, visible: List<StorySegment>) {
         if (segment.videoIndex < 0) return
         if (!selected.add(segment.id)) selected.remove(segment.id)
-        notifyDataSetChanged()
+        notifyItemChanged(position)
+        // The callback itself checks whether the player was previously activated.
         onPlaySegment(segment)
     }
 
